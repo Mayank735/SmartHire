@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="sh-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-cpu-fill text-primary fs-1"></i>
+                    <h3 class="fw-bold mt-2">Welcome Back</h3>
+                    <p class="text-muted small mb-0">Sign in to your SmartHire account</p>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+                <div th:if="${param.error}" class="alert alert-danger small">
+                    <i class="bi bi-exclamation-circle me-1"></i>Invalid email address or password.
+                </div>
+                <div th:if="${param.logout}" class="alert alert-info small">
+                    <i class="bi bi-check-circle me-1"></i>You have been logged out successfully.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               placeholder="you@example.com" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-sh-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <div class="text-center small">
+                    <p class="mb-1 text-muted">New to SmartHire?</p>
+                    <a th:href="@{/register/student}" class="fw-semibold text-decoration-none me-3">Register as Student</a>
+                    <a th:href="@{/register/recruiter}" class="fw-semibold text-decoration-none">Register as Recruiter</a>
+                </div>
+            </div>
+
+            <!-- Demo Credentials Helper -->
+            <div class="sh-card p-3 mt-3 small text-muted">
+                <div class="fw-semibold text-dark mb-1"><i class="bi bi-key me-1"></i>Local Demo Accounts (when seeded):</div>
+                <div>Student: <code>student@smarthire.local</code> / <code>Student@123</code></div>
+                <div>Recruiter: <code>recruiter@technova.local</code> / <code>Recruiter@123</code></div>
+                <div>Admin: <code>admin@smarthire.local</code> / <code>Admin@123</code></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

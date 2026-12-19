@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Saved Jobs')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: studentSidebar('saved')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-3">Saved Jobs</h3>
+
+            <div class="row g-3">
+                <div class="col-md-6" th:each="saved : ${savedJobs}">
+                    <div class="sh-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-light text-primary border" th:text="${saved.job.jobType}">Full-Time</span>
+                            <small class="text-muted" th:text="${#temporals.format(saved.savedAt, 'dd MMM yyyy')}">Date</small>
+                        </div>
+                        <h5 class="fw-bold mb-1" th:text="${saved.job.title}">Title</h5>
+                        <p class="text-muted small mb-2">
+                            <span th:text="${saved.job.companyName}">Company</span> &bull; <span th:text="${saved.job.location}">Location</span>
+                        </p>
+                        <p class="small text-secondary flex-grow-1" th:text="${#strings.abbreviate(saved.job.description, 110)}">Desc</p>
+                        <div class="d-flex gap-2 pt-2 border-top">
+                            <a th:href="@{'/jobs/' + ${saved.job.id}}" class="btn btn-sh-navy btn-sm flex-grow-1">View &amp; Apply</a>
+                            <form th:action="@{'/student/jobs/' + ${saved.job.id} + '/save'}" method="post">
+                                <input type="hidden" name="returnTo" value="saved">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" th:if="${#lists.isEmpty(savedJobs)}">
+                    <div class="sh-card p-5 text-center text-muted">
+                        No saved jobs yet. Bookmark interesting roles while browsing!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

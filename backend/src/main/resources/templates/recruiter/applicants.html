@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Applicants')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: recruiterSidebar('applicants')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-3">Applicant Management</h3>
+
+            <!-- Filters -->
+            <form th:action="@{/recruiter/applicants}" method="get" class="sh-card p-3 mb-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Job Posting</label>
+                        <select class="form-select form-select-sm" name="jobId">
+                            <option value="">All My Jobs</option>
+                            <option th:each="j : ${jobs}" th:value="${j.id}" th:text="${j.title}"
+                                    th:selected="${selectedJobId != null and selectedJobId == j.id}">Job</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Application Status</label>
+                        <select class="form-select form-select-sm" name="status">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${selectedStatus != null and selectedStatus == s}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Min AI Match Score (%)</label>
+                        <input type="number" class="form-control form-control-sm" name="minScore" min="0" max="100" step="5"
+                               th:value="${minScore}" placeholder="e.g., 60">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-sh-primary btn-sm">Filter</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Applicants Table -->
+            <div class="sh-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>College / Degree</th>
+                            <th>CGPA</th>
+                            <th>Skills</th>
+                            <th>Match Score</th>
+                            <th>Applied</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applicants}">
+                            <td>
+                                <div class="fw-semibold" th:text="${app.studentName}">Name</div>
+                                <div class="text-muted small" th:text="${app.jobTitle}">Role</div>
+                                <a th:if="${app.resumePath != null}" th:href="@{'/resumes/' + ${app.resumePath}}" target="_blank"
+                                   class="small text-decoration-none"><i class="bi bi-file-earmark-pdf text-danger"></i> Resume</a>
+                            </td>
+                            <td>
+                                <div th:text="${app.college != null ? app.college : '—'}">College</div>
+                                <div class="text-muted small" th:text="${app.degree != null ? app.degree + (app.branch != null ? ' (' + app.branch + ')' : '') : '—'}">Degree</div>
+                            </td>
+                            <td th:text="${app.cgpa != null ? app.cgpa : '—'}">8.5</td>
+                            <td style="max-width: 190px;">
+                                <span class="sh-skill-tag" th:each="s : ${app.skills}" th:text="${s}">Skill</span>
+                                <span th:if="${#lists.isEmpty(app.skills)}" class="text-muted">—</span>
+                            </td>
+                            <td>
+                                <span class="sh-score-badge"
+                                      th:classappend="${app.matchScore >= 80} ? 'sh-score-excellent' : (${app.matchScore >= 60} ? 'sh-score-good' : (${app.matchScore >= 40} ? 'sh-score-moderate' : 'sh-score-low'))"
+                                      th:text="${#numbers.formatDecimal(app.matchScore, 1, 0)} + '%'">80%</span>
+                            </td>
+                            <td th:text="${#temporals.format(app.applicationDate, 'dd MMM')}">Date</td>
+                            <td>
+                                <form th:action="@{'/recruiter/applications/' + ${app.id} + '/status'}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="jobId" th:value="${selectedJobId}">
+                                    <select name="status" class="form-select form-select-sm" style="min-width: 125px;">
+                                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"
+                                                th:selected="${st == app.applicationStatus}">Status</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Set</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(applicants)}">
+                            <td colspan="7" class="text-center text-muted py-4">No applicants match the selected filters.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

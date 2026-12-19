@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Jobs')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: recruiterSidebar('jobs')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="fw-bold mb-0">Manage Job Postings</h3>
+                <a th:href="@{/recruiter/jobs/new}" class="btn btn-sh-primary btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i>New Job
+                </a>
+            </div>
+
+            <div class="sh-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Applicants</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="job : ${jobs}">
+                            <td>
+                                <a th:href="@{'/jobs/' + ${job.id}}" class="fw-semibold text-decoration-none text-dark" th:text="${job.title}">Title</a>
+                                <div class="text-muted small" th:text="${job.companyName}">Company</div>
+                            </td>
+                            <td th:text="${job.location}">Location</td>
+                            <td th:text="${job.jobType}">Full-Time</td>
+                            <td>
+                                <a th:href="@{'/recruiter/applicants?jobId=' + ${job.id}}" class="badge bg-primary-subtle text-primary text-decoration-none"
+                                   th:text="${job.applicantCount} + ' applicants'">0 applicants</a>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="'badge-job-' + ${job.status}" th:text="${job.status}">ACTIVE</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{'/recruiter/jobs/' + ${job.id} + '/edit'}" class="btn btn-outline-primary btn-sm me-1">Edit</a>
+                                <form th:action="@{'/recruiter/jobs/' + ${job.id} + '/toggle-status'}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-warning btn-sm me-1"
+                                            th:text="${job.status.name() == 'ACTIVE'} ? 'Deactivate' : 'Activate'">Toggle</button>
+                                </form>
+                                <form th:action="@{'/recruiter/jobs/' + ${job.id} + '/delete'}" method="post" class="d-inline"
+                                      data-confirm="Delete this job posting and its applications permanently?">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(jobs)}">
+                            <td colspan="6" class="text-center text-muted py-4">
+                                You haven't posted any jobs yet. <a th:href="@{/recruiter/jobs/new}">Create your first job posting</a>.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

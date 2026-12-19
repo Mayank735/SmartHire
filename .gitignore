@@ -1,0 +1,39 @@
+# Java & Maven
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+
+# Uploaded Resumes
+backend/uploads/
+uploads/
+
+# Python
+ml-service/__pycache__/
+ml-service/tests/__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+ml-service/venv/
+ml-service/.venv/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+*.local.properties
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.eclipse/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db

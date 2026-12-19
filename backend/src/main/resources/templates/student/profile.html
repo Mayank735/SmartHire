@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: studentSidebar('profile')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="sh-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="fw-bold mb-0">Student Profile</h4>
+                        <p class="text-muted small mb-0">A complete profile improves your AI job match accuracy</p>
+                    </div>
+                    <span class="badge bg-primary fs-6 px-3 py-2" th:text="${profile.completionPercentage} + '% Complete'">0%</span>
+                </div>
+
+                <form th:action="@{/student/profile}" th:object="${profile}" method="post" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Full Name</label>
+                            <input type="text" class="form-control" th:value="*{fullName}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Email Address</label>
+                            <input type="email" class="form-control" th:value="*{email}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">College / University</label>
+                            <input type="text" class="form-control" th:field="*{college}" placeholder="e.g., DTU, NIT, IIT">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Degree</label>
+                            <input type="text" class="form-control" th:field="*{degree}" placeholder="B.Tech">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Branch / Major</label>
+                            <input type="text" class="form-control" th:field="*{branch}" placeholder="Mathematics & Computing">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Graduation Year</label>
+                            <input type="number" class="form-control" th:field="*{graduationYear}" min="2000" max="2035" placeholder="2026">
+                            <div class="text-danger small" th:errors="*{graduationYear}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">CGPA (out of 10)</label>
+                            <input type="number" step="0.01" class="form-control" th:field="*{cgpa}" min="0" max="10" placeholder="8.5">
+                            <div class="text-danger small" th:errors="*{cgpa}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Experience (Years)</label>
+                            <input type="number" step="0.5" class="form-control" th:field="*{experienceYears}" min="0" max="50" placeholder="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Preferred Locations</label>
+                            <input type="text" class="form-control" th:field="*{location}" placeholder="Bengaluru, Remote">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Preferred Job Roles</label>
+                            <input type="text" class="form-control" th:field="*{preferredRoles}" placeholder="e.g., Java Backend Developer, Software Engineer, ML Intern">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Technical Skills (comma-separated)</label>
+                            <input type="text" class="form-control" id="skillsText" th:field="*{skillsText}"
+                                   placeholder="Java, Spring Boot, SQL, MySQL, Python, Scikit-learn, Git">
+                            <div class="mt-2">
+                                <span class="small text-muted me-1">Quick add:</span>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 me-1 mb-1"
+                                        th:each="s : ${availableSkills}"
+                                        th:attr="data-add-skill=${s}"
+                                        th:text="'+' + ${s}">+Java</button>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Professional Bio &amp; Projects Summary</label>
+                            <textarea class="form-control" rows="4" th:field="*{bio}"
+                                      placeholder="Briefly describe your technical interests, coursework, and key projects..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Resume Upload (PDF only, max 5 MB)</label>
+                            <input type="file" class="form-control" name="resumeFile" accept="application/pdf,.pdf">
+                            <div class="small mt-1" th:if="*{resumePath != null}">
+                                Current resume:
+                                <a th:href="@{'/resumes/' + *{resumePath}}" target="_blank" class="fw-semibold text-decoration-none">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>View Uploaded Resume (PDF)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        <a th:href="@{/student/dashboard}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-sh-primary px-4">
+                            <i class="bi bi-save me-1"></i>Save Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

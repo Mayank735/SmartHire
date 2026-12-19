@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: studentSidebar('dashboard')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h3 class="fw-bold mb-0">Welcome back, <span th:text="${student.fullName}">Student</span>!</h3>
+                    <p class="text-muted small mb-0">
+                        Recommendation engine: <span class="badge bg-info-subtle text-dark" th:text="${scoringEngine}">Python ML</span>
+                    </p>
+                </div>
+                <a th:href="@{/student/profile}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i>Update Profile
+                </a>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="sh-card sh-stat-card navy h-100">
+                        <div class="sh-stat-label">Profile Complete</div>
+                        <div class="sh-stat-value" th:text="${profileCompletion} + '%'">0%</div>
+                        <div class="progress mt-2" style="height: 5px;">
+                            <div class="progress-bar bg-primary" th:style="'width:' + ${profileCompletion} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="sh-card sh-stat-card h-100">
+                        <div class="sh-stat-label">Applications</div>
+                        <div class="sh-stat-value" th:text="${applicationCount}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="sh-card sh-stat-card green h-100">
+                        <div class="sh-stat-label">Shortlisted</div>
+                        <div class="sh-stat-value" th:text="${shortlistedCount}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="sh-card sh-stat-card amber h-100">
+                        <div class="sh-stat-label">Saved Jobs</div>
+                        <div class="sh-stat-value" th:text="${savedJobCount}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts & AI Top Picks -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-5">
+                    <div class="sh-card p-3 h-100">
+                        <h6 class="fw-bold mb-3">Application Status Distribution</h6>
+                        <div class="sh-chart-wrap">
+                            <canvas id="studentStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="sh-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-1"></i>Top AI Recommendations</h6>
+                            <a th:href="@{/student/recommendations}" class="small text-decoration-none">View All</a>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            <a th:each="rec : ${recommendedJobs}"
+                               th:href="@{'/jobs/' + ${rec.jobId}}"
+                               class="list-group-item list-group-item-action px-0 py-2">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="fw-semibold text-dark" th:text="${rec.jobTitle}">Title</div>
+                                        <div class="small text-muted">
+                                            <span th:text="${rec.companyName}">Company</span> &bull; <span th:text="${rec.location}">Location</span>
+                                        </div>
+                                        <div class="small text-secondary mt-1" th:text="${#strings.abbreviate(rec.explanation, 85)}">Reason</div>
+                                    </div>
+                                    <span class="sh-score-badge flex-shrink-0"
+                                          th:classappend="${rec.finalMatchScore >= 80} ? 'sh-score-excellent' : (${rec.finalMatchScore >= 60} ? 'sh-score-good' : (${rec.finalMatchScore >= 40} ? 'sh-score-moderate' : 'sh-score-low'))"
+                                          th:text="${#numbers.formatDecimal(rec.finalMatchScore, 1, 0)} + '%'">80%</span>
+                                </div>
+                            </a>
+                            <div th:if="${#lists.isEmpty(recommendedJobs)}" class="text-muted small py-3 text-center">
+                                No active jobs available right now.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recently Posted Jobs -->
+            <div class="sh-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Recently Posted Jobs</h6>
+                    <a th:href="@{/jobs}" class="small text-decoration-none">Browse All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="job : ${recentJobs}">
+                            <td class="fw-semibold" th:text="${job.title}">Title</td>
+                            <td th:text="${job.companyName}">Company</td>
+                            <td th:text="${job.location}">Location</td>
+                            <td><span class="badge bg-light text-primary border" th:text="${job.jobType}">Full-Time</span></td>
+                            <td class="text-end"><a th:href="@{'/jobs/' + ${job.id}}" class="btn btn-outline-primary btn-sm">View</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentJobs)}">
+                            <td colspan="5" class="text-center text-muted py-3">No jobs posted yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:inline="javascript">
+    (function () {
+        const statusData = /*[[${statusCounts}]]*/ {};
+        const labels = Object.keys(statusData);
+        const values = Object.values(statusData);
+        const total = values.reduce((a, b) => a + b, 0);
+
+        const ctx = document.getElementById('studentStatusChart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: total > 0 ? labels : ['No Applications Yet'],
+                datasets: [{
+                    data: total > 0 ? values : [1],
+                    backgroundColor: total > 0
+                        ? ['#64748b', '#f59e0b', '#2563eb', '#ef4444', '#10b981']
+                        : ['#e2e8f0'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Job' : 'Post New Job')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: recruiterSidebar(${isEdit} ? 'jobs' : 'post-job')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="sh-card p-4">
+                <h4 class="fw-bold mb-3" th:text="${isEdit} ? 'Edit Job Posting' : 'Create New Job Posting'">Post Job</h4>
+
+                <form th:action="${isEdit} ? @{'/recruiter/jobs/' + ${jobId} + '/edit'} : @{/recruiter/jobs/new}"
+                      th:object="${jobRequest}" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small">Job Title *</label>
+                            <input type="text" class="form-control" th:field="*{title}" placeholder="e.g., Java Backend Developer Intern" required>
+                            <div class="text-danger small" th:errors="*{title}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Company Name</label>
+                            <input type="text" class="form-control" th:field="*{companyName}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Job Type *</label>
+                            <select class="form-select" th:field="*{jobType}" required>
+                                <option value="Full-Time">Full-Time</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Part-Time">Part-Time</option>
+                                <option value="Contract">Contract</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Location *</label>
+                            <input type="text" class="form-control" th:field="*{location}" placeholder="Bengaluru / Remote" required>
+                            <div class="text-danger small" th:errors="*{location}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Experience Required</label>
+                            <input type="text" class="form-control" th:field="*{experienceRequired}" placeholder="Fresher / 0-2 years">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Salary / Stipend Range</label>
+                            <input type="text" class="form-control" th:field="*{salaryRange}" placeholder="₹8 - 12 LPA">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Application Deadline</label>
+                            <input type="date" class="form-control" th:field="*{applicationDeadline}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Status</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="INACTIVE">INACTIVE</option>
+                                <option value="CLOSED">CLOSED</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Required Skills (comma-separated) *</label>
+                            <input type="text" class="form-control" th:field="*{requiredSkills}"
+                                   placeholder="Java, Spring Boot, SQL, MySQL, REST API, Git" required>
+                            <div class="text-danger small" th:errors="*{requiredSkills}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Job Description *</label>
+                            <textarea class="form-control" rows="6" th:field="*{description}"
+                                      placeholder="Describe responsibilities, tech stack, and qualifications..." required></textarea>
+                            <div class="text-danger small" th:errors="*{description}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        <a th:href="@{/recruiter/jobs}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-sh-primary px-4"
+                                th:text="${isEdit} ? 'Update Job Posting' : 'Publish Job Posting'">Publish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

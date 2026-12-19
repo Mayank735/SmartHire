@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Applications')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/layout :: studentSidebar('applications')}"></aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-3">My Applications</h3>
+
+            <div class="sh-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                        <tr>
+                            <th>Job Role</th>
+                            <th>Company</th>
+                            <th>AI Match</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applications}">
+                            <td>
+                                <a th:href="@{'/jobs/' + ${app.job.id}}" class="fw-semibold text-decoration-none text-dark"
+                                   th:text="${app.job.title}">Role</a>
+                                <div class="text-muted small" th:text="${app.job.location}">Location</div>
+                            </td>
+                            <td th:text="${app.job.companyName}">Company</td>
+                            <td>
+                                <span class="sh-score-badge"
+                                      th:classappend="${app.matchScore >= 80} ? 'sh-score-excellent' : (${app.matchScore >= 60} ? 'sh-score-good' : (${app.matchScore >= 40} ? 'sh-score-moderate' : 'sh-score-low'))"
+                                      th:text="${#numbers.formatDecimal(app.matchScore, 1, 0)} + '%'">75%</span>
+                            </td>
+                            <td th:text="${#temporals.format(app.applicationDate, 'dd MMM yyyy')}">Date</td>
+                            <td>
+                                <span class="badge" th:classappend="'badge-status-' + ${app.applicationStatus}"
+                                      th:text="${app.applicationStatus}">APPLIED</span>
+                            </td>
+                            <td class="text-end">
+                                <form th:if="${app.applicationStatus.name() != 'SELECTED' and app.applicationStatus.name() != 'REJECTED'}"
+                                      th:action="@{'/student/applications/' + ${app.id} + '/withdraw'}"
+                                      method="post"
+                                      data-confirm="Are you sure you want to withdraw this application?">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+                                </form>
+                                <span th:if="${app.applicationStatus.name() == 'SELECTED' or app.applicationStatus.name() == 'REJECTED'}"
+                                      class="text-muted small">Closed</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(applications)}">
+                            <td colspan="6" class="text-center text-muted py-4">
+                                You haven't applied to any jobs yet. <a th:href="@{/jobs}">Explore open positions</a>.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

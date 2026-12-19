@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-5 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="sh-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-2">Student Account</span>
+                    <h3 class="fw-bold">Create Your Student Profile</h3>
+                    <p class="text-muted small mb-0">Get AI-powered job recommendations tailored to your skills</p>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/register/student}" th:object="${registerRequest}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" class="form-control" th:field="*{fullName}" placeholder="Aarav Mehta" required>
+                        <div class="text-danger small" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" th:field="*{email}" placeholder="aarav@college.edu" required>
+                        <div class="text-danger small" th:errors="*{email}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password (min 6 characters)</label>
+                        <input type="password" class="form-control" th:field="*{password}" placeholder="Create a secure password" required>
+                        <div class="text-danger small" th:errors="*{password}"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Preferred Job Location (Optional)</label>
+                        <input type="text" class="form-control" th:field="*{location}" placeholder="e.g., Bengaluru, Gurugram, Remote">
+                    </div>
+                    <button type="submit" class="btn btn-sh-primary w-100 py-2">Create Student Account</button>
+                </form>
+
+                <div class="text-center small mt-4">
+                    Already registered? <a th:href="@{/login}" class="fw-semibold text-decoration-none">Sign In</a>
+                    &bull; Are you hiring? <a th:href="@{/register/recruiter}" class="fw-semibold text-decoration-none">Recruiter Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

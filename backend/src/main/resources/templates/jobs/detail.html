@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${job.title})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <a th:href="@{/jobs}" class="btn btn-link text-decoration-none ps-0 mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Back to Jobs
+    </a>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <!-- Main Job Detail Column -->
+        <div class="col-lg-8">
+            <div class="sh-card p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary mb-2" th:text="${job.jobType}">Full-Time</span>
+                        <h2 class="fw-bold mb-1" th:text="${job.title}">Job Title</h2>
+                        <div class="text-muted">
+                            <strong th:text="${job.companyName}">Company</strong>
+                            &bull; <i class="bi bi-geo-alt me-1"></i><span th:text="${job.location}">Location</span>
+                        </div>
+                    </div>
+                    <span class="badge fs-6" th:classappend="'badge-job-' + ${job.status}" th:text="${job.status}">ACTIVE</span>
+                </div>
+
+                <div class="row g-2 py-3 border-top border-bottom mb-4 small">
+                    <div class="col-sm-4">
+                        <div class="text-muted">Salary / Stipend</div>
+                        <div class="fw-semibold" th:text="${job.salaryRange != null ? job.salaryRange : 'Not disclosed'}">₹10 LPA</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Experience</div>
+                        <div class="fw-semibold" th:text="${job.experienceRequired != null ? job.experienceRequired : 'Fresher / Any'}">0-1 yrs</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Application Deadline</div>
+                        <div class="fw-semibold" th:text="${job.applicationDeadline != null ? job.applicationDeadline : 'Open until filled'}">Date</div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-2">Job Description</h5>
+                <p class="text-secondary" style="white-space: pre-line;" th:text="${job.description}">Full description...</p>
+
+                <h5 class="fw-bold mt-4 mb-2">Required Skills</h5>
+                <div class="mb-2">
+                    <span class="sh-skill-tag" th:each="s : ${job.skillList}" th:text="${s}">Skill</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action & AI Match Breakdown Column -->
+        <div class="col-lg-4">
+            <div class="sh-card p-4 mb-3">
+                <th:block sec:authorize="hasRole('STUDENT')">
+                    <form th:if="${!hasApplied and job.status.name() == 'ACTIVE'}"
+                          th:action="@{'/student/jobs/' + ${job.id} + '/apply'}" method="post" class="mb-2">
+                        <button type="submit" class="btn btn-sh-primary w-100 py-2">
+                            <i class="bi bi-send-check me-1"></i>Apply Now
+                        </button>
+                    </form>
+                    <div th:if="${hasApplied}" class="alert alert-success py-2 small text-center mb-2">
+                        <i class="bi bi-check-circle-fill me-1"></i>You have already applied for this role.
+                    </div>
+                    <form th:action="@{'/student/jobs/' + ${job.id} + '/save'}" method="post">
+                        <button type="submit" class="btn btn-outline-secondary w-100 btn-sm">
+                            <i class="bi" th:classappend="${isSaved} ? 'bi-bookmark-fill text-primary' : 'bi-bookmark'"></i>
+                            <span th:text="${isSaved} ? ' Saved (Click to Remove)' : ' Save Job for Later'">Save</span>
+                        </button>
+                    </form>
+                </th:block>
+                <th:block sec:authorize="isAnonymous()">
+                    <p class="small text-muted mb-2">Sign in as a student to check your AI match score and apply.</p>
+                    <a th:href="@{/login}" class="btn btn-sh-primary w-100">Sign In to Apply</a>
+                </th:block>
+                <th:block sec:authorize="hasAnyRole('RECRUITER', 'ADMIN')">
+                    <div class="small text-muted text-center">Viewing as <strong th:text="${#authentication.authorities}">Role</strong></div>
+                </th:block>
+            </div>
+
+            <!-- AI Compatibility Breakdown (Students) -->
+            <div class="sh-card p-4" th:if="${recommendation != null}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-1"></i>AI Match Breakdown</h6>
+                    <span class="sh-score-badge"
+                          th:classappend="${recommendation.finalMatchScore >= 80} ? 'sh-score-excellent' : (${recommendation.finalMatchScore >= 60} ? 'sh-score-good' : (${recommendation.finalMatchScore >= 40} ? 'sh-score-moderate' : 'sh-score-low'))"
+                          th:text="${#numbers.formatDecimal(recommendation.finalMatchScore, 1, 1)} + '%'">80%</span>
+                </div>
+                <div class="small fw-semibold text-primary mb-3" th:text="${recommendation.matchCategory}">Good Match</div>
+
+                <div class="mb-2 small d-flex justify-content-between">
+                    <span>Skill Match (50%)</span>
+                    <strong th:text="${#numbers.formatDecimal(recommendation.skillMatchScore, 1, 0)} + '%'">0%</strong>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-primary" th:style="'width:' + ${recommendation.skillMatchScore} + '%'"></div>
+                </div>
+
+                <div class="mb-2 small d-flex justify-content-between">
+                    <span>TF-IDF Similarity (30%)</span>
+                    <strong th:text="${#numbers.formatDecimal(recommendation.tfidfSimilarityScore, 1, 0)} + '%'">0%</strong>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-info" th:style="'width:' + ${recommendation.tfidfSimilarityScore} + '%'"></div>
+                </div>
+
+                <div class="mb-2 small d-flex justify-content-between">
+                    <span>Location Match (10%)</span>
+                    <strong th:text="${#numbers.formatDecimal(recommendation.locationScore, 1, 0)} + '%'">0%</strong>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-success" th:style="'width:' + ${recommendation.locationScore} + '%'"></div>
+                </div>
+
+                <div class="mb-2 small d-flex justify-content-between">
+                    <span>Experience Fit (10%)</span>
+                    <strong th:text="${#numbers.formatDecimal(recommendation.experienceScore, 1, 0)} + '%'">0%</strong>
+                </div>
+                <div class="progress mb-3" style="height: 6px;">
+                    <div class="progress-bar bg-warning" th:style="'width:' + ${recommendation.experienceScore} + '%'"></div>
+                </div>
+
+                <p class="small text-secondary mb-2" th:text="${recommendation.explanation}">Explanation...</p>
+
+                <div class="mb-2" th:if="${!#lists.isEmpty(recommendation.matchedSkills)}">
+                    <div class="small fw-semibold text-success mb-1">Matched Skills</div>
+                    <span class="sh-skill-tag matched" th:each="s : ${recommendation.matchedSkills}" th:text="${s}">Skill</span>
+                </div>
+                <div class="mb-2" th:if="${!#lists.isEmpty(recommendation.missingSkills)}">
+                    <div class="small fw-semibold text-danger mb-1">Skills to Strengthen</div>
+                    <span class="sh-skill-tag missing" th:each="s : ${recommendation.missingSkills}" th:text="${s}">Skill</span>
+                </div>
+
+                <div class="small text-muted border-top pt-2 mt-2">
+                    Engine: <span th:text="${recommendation.scoringEngine}">ML</span>. Compatibility score only, not a hiring guarantee.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

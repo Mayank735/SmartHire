@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Browse Jobs')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-0">Explore Open Positions</h2>
+            <p class="text-muted mb-0 small">Search and filter active jobs by role, skills, location, company, or job type</p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2"
+              th:text="${#lists.size(jobs)} + ' Jobs Found'">0 Jobs Found</span>
+    </div>
+
+    <!-- Search & Filter Form -->
+    <form th:action="@{/jobs}" method="get" class="sh-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Job Title / Keyword</label>
+                <input type="text" class="form-control form-control-sm" name="keyword" th:value="${keyword}" placeholder="Java, ML, Intern...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Skill</label>
+                <input type="text" class="form-control form-control-sm" name="skill" th:value="${skill}" placeholder="Spring Boot, SQL...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Location</label>
+                <input type="text" class="form-control form-control-sm" name="location" th:value="${location}" placeholder="Bengaluru, Remote...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Company</label>
+                <input type="text" class="form-control form-control-sm" name="company" th:value="${company}" placeholder="Company name">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-semibold mb-1">Type</label>
+                <select class="form-select form-select-sm" name="jobType">
+                    <option value="">All</option>
+                    <option value="Full-Time" th:selected="${jobType == 'Full-Time'}">Full-Time</option>
+                    <option value="Internship" th:selected="${jobType == 'Internship'}">Internship</option>
+                    <option value="Part-Time" th:selected="${jobType == 'Part-Time'}">Part-Time</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-semibold mb-1">Sort</label>
+                <select class="form-select form-select-sm" name="sort">
+                    <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                    <option value="match" th:selected="${sort == 'match'}" sec:authorize="hasRole('STUDENT')">Best Match</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-sh-primary btn-sm">Filter</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Job Cards Grid -->
+    <div class="row g-3">
+        <div class="col-md-6" th:each="job : ${jobs}">
+            <div class="sh-card sh-card-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            <a th:href="@{'/jobs/' + ${job.id}}" class="text-decoration-none text-dark" th:text="${job.title}">Job Title</a>
+                        </h5>
+                        <div class="text-muted small">
+                            <i class="bi bi-building me-1"></i><span th:text="${job.companyName}">Company</span>
+                            &bull;
+                            <i class="bi bi-geo-alt me-1"></i><span th:text="${job.location}">Location</span>
+                        </div>
+                    </div>
+                    <div th:if="${job.matchScore != null}">
+                        <span class="sh-score-badge"
+                              th:classappend="${job.matchScore >= 80} ? 'sh-score-excellent' : (${job.matchScore >= 60} ? 'sh-score-good' : (${job.matchScore >= 40} ? 'sh-score-moderate' : 'sh-score-low'))"
+                              th:text="${#numbers.formatDecimal(job.matchScore, 1, 0)} + '% Match'">85% Match</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 small text-secondary mb-2">
+                    <span class="badge bg-light text-primary border" th:text="${job.jobType}">Full-Time</span>
+                    <span th:if="${job.salaryRange}" class="badge bg-light text-dark border" th:text="${job.salaryRange}">Salary</span>
+                    <span th:if="${job.experienceRequired}" class="badge bg-light text-dark border" th:text="${job.experienceRequired}">Exp</span>
+                </div>
+
+                <p class="small text-secondary flex-grow-1 mb-2"
+                   th:text="${#strings.abbreviate(job.description, 150)}">Description...</p>
+
+                <div class="mb-3">
+                    <span class="sh-skill-tag" th:each="s : ${job.skillList}" th:text="${s}">Skill</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <small class="text-muted">
+                        Deadline: <span th:text="${job.applicationDeadline != null ? job.applicationDeadline : 'Open'}">Date</span>
+                    </small>
+                    <a th:href="@{'/jobs/' + ${job.id}}" class="btn btn-sh-navy btn-sm">View &amp; Apply</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(jobs)}">
+            <div class="sh-card p-5 text-center text-muted">
+                <i class="bi bi-search fs-1 d-block mb-2"></i>
+                No jobs matched your filters. Try broadening your search criteria.
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="container py-4 flex-grow-1">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">Platform Administration</h3>
+            <p class="text-muted small mb-0">Monitor SmartHire users, job postings, and recruitment activity</p>
+        </div>
+        <span class="badge bg-dark px-3 py-2">ADMIN</span>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="sh-card sh-stat-card navy h-100">
+                <div class="sh-stat-label">Total Users</div>
+                <div class="sh-stat-value" th:text="${stats.totalUsers}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="sh-card sh-stat-card h-100">
+                <div class="sh-stat-label">Students</div>
+                <div class="sh-stat-value" th:text="${stats.totalStudents}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="sh-card sh-stat-card amber h-100">
+                <div class="sh-stat-label">Recruiters</div>
+                <div class="sh-stat-value" th:text="${stats.totalRecruiters}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="sh-card sh-stat-card green h-100">
+                <div class="sh-stat-label">Active Jobs</div>
+                <div class="sh-stat-value" th:text="${stats.activeJobs} + ' / ' + ${stats.totalJobs}">0 / 0</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="sh-card sh-stat-card h-100">
+                <div class="sh-stat-label">Applications</div>
+                <div class="sh-stat-value" th:text="${stats.totalApplications}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-5">
+            <div class="sh-card p-3 h-100">
+                <h6 class="fw-bold mb-3">Students vs Recruiters</h6>
+                <div class="sh-chart-wrap">
+                    <canvas id="adminUserChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="sh-card p-3 h-100">
+                <h6 class="fw-bold mb-3">Applications by Status</h6>
+                <div class="sh-chart-wrap">
+                    <canvas id="adminStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Moderation Table -->
+    <div class="sh-card p-3 mb-4">
+        <h5 class="fw-bold mb-3">All Job Postings</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Posted</th>
+                    <th>Status</th>
+                    <th class="text-end">Moderation</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="job : ${jobs}">
+                    <td class="fw-semibold" th:text="${job.title}">Title</td>
+                    <td th:text="${job.companyName}">Company</td>
+                    <td th:text="${job.location}">Location</td>
+                    <td th:text="${#temporals.format(job.createdAt, 'dd MMM yyyy')}">Date</td>
+                    <td><span class="badge" th:classappend="'badge-job-' + ${job.status}" th:text="${job.status}">ACTIVE</span></td>
+                    <td class="text-end text-nowrap">
+                        <form th:if="${job.status.name() == 'ACTIVE'}" th:action="@{'/admin/jobs/' + ${job.id} + '/status'}" method="post" class="d-inline">
+                            <input type="hidden" name="status" value="INACTIVE">
+                            <button type="submit" class="btn btn-outline-warning btn-sm">Deactivate</button>
+                        </form>
+                        <form th:if="${job.status.name() != 'ACTIVE'}" th:action="@{'/admin/jobs/' + ${job.id} + '/status'}" method="post" class="d-inline">
+                            <input type="hidden" name="status" value="ACTIVE">
+                            <button type="submit" class="btn btn-outline-success btn-sm">Activate</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Registered Users Table -->
+    <div class="sh-card p-3">
+        <h5 class="fw-bold mb-3">Registered Users</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td class="fw-semibold" th:text="${u.fullName}">Name</td>
+                    <td th:text="${u.email}">Email</td>
+                    <td><span class="badge bg-light text-dark border" th:text="${u.role}">ROLE</span></td>
+                    <td th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}">Date</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:inline="javascript">
+    (function () {
+        const students = /*[[${stats.totalStudents}]]*/ 0;
+        const recruiters = /*[[${stats.totalRecruiters}]]*/ 0;
+        const statusCounts = /*[[${stats.applicationStatusCounts}]]*/ {};
+
+        const userCtx = document.getElementById('adminUserChart');
+        if (userCtx) {
+            new Chart(userCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Students', 'Recruiters'],
+                    datasets: [{
+                        data: [students, recruiters],
+                        backgroundColor: ['#1d4ed8', '#0f2544']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        const statusCtx = document.getElementById('adminStatusChart');
+        if (statusCtx) {
+            new Chart(statusCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(statusCounts),
+                    datasets: [{
+                        label: 'Applications',
+                        data: Object.values(statusCounts),
+                        backgroundColor: ['#64748b', '#f59e0b', '#2563eb', '#ef4444', '#10b981'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>
